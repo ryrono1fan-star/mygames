@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Game Hub</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0c1020;
+      color: #e4e9f0;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #111728;
+      border-bottom: 1px solid #22283c;
+    }
+    #search {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: none;
+      background: #1a2035;
+      color: white;
+      width: 220px;
+    }
+    #addGameBtn {
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #1f2a44;
+      border: 1px solid #2d3755;
+      color: white;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      padding: 20px;
+    }
+    .card {
+      background: #151b2d;
+      border: 1px solid #2a324a;
+      border-radius: 8px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      background: #1d2439;
+    }
+    .card-title {
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .card-cat {
+      font-size: 0.85rem;
+      color: #9ba4c4;
+    }
+    /* modal */
+    #modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    #modalContent {
+      width: 90%;
+      max-width: 1100px;
+      height: 80vh;
+      background: #0e1220;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #modalHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #111728;
+      padding: 10px 14px;
+      color: white;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: black;
+    }
+    #closeBtn {
+      background: #e94560;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>My Unblocked Games</h2>
+  <div>
+    <input id="search" placeholder="Search…" />
+    <button id="addGameBtn">Add Game</button>
+  </div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<!-- Modal -->
+<div id="modal">
+  <div id="modalContent">
+    <div id="modalHeader">
+      <span id="modalTitle"></span>
+      <button id="closeBtn">Close</button>
+    </div>
+    <iframe id="gameFrame"></iframe>
+  </div>
+</div>
+
+<script>
+  // EMPTY game list — YOU add games here later
+  let games = [];
+
+  const grid = document.getElementById("grid");
+  const search = document.getElementById("search");
+
+  function render() {
+    const q = search.value.toLowerCase();
+    grid.innerHTML = "";
+
+    const filtered = games.filter(g =>
+      g.title.toLowerCase().includes(q) ||
+      g.category.toLowerCase().includes(q)
+    );
+
+    filtered.forEach(g => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        <div class="card-title">${g.title}</div>
+        <div class="card-cat">${g.category}</div>
+      `;
+      div.onclick = () => openGame(g);
+      grid.appendChild(div);
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML =
+        '<p style="color:#8892b0;">No games found. Add some using "Add Game".</p>';
+    }
+  }
+
+  function openGame(g) {
+    document.getElementById("modalTitle").textContent = g.title;
+    document.getElementById("gameFrame").src = g.src;
+    document.getElementById("modal").style.display = "flex";
+  }
+
+  document.getElementById("closeBtn").onclick = () => {
+    document.getElementById("modal").style.display = "none";
+    document.getElementById("gameFrame").src = "";
+  };
+
+  // Add game button
+  document.getElementById("addGameBtn").onclick = () => {
+    const title = prompt("Game title:");
+    if (!title) return;
+
+    const category = prompt("Category:");
+    const url = prompt("Game URL (direct link to index.html):");
+
+    games.push({
+      title,
+      category,
+      src: url
+    });
+
+    render();
+  };
+
+  search.oninput = render;
+
+  render();
+</script>
+
+</body>
+</html>
